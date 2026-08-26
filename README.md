@@ -1,8 +1,8 @@
 <div align="center">
 
-# Business Data & AI (RAG 기반) Dashboard
+# Business Data & AI Dashboard
 
-### 통합 성과 분석 · AI 리포트 · RAG 기반 업무용 데이터 플랫폼
+### 통합 성과 분석 · AI 리포트 · **RAG** 기반 업무용 데이터 플랫폼
 
 <p>
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
