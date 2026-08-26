@@ -57,27 +57,81 @@
 
 ## 🏗️ Architecture
 
+아키텍처 (전체 데이터 플로우)
+
 ```text
-SAP / GA4 / Web / Content
-          │
-          ▼
-    Airflow / DAGs
-          │
-          ▼
-      BigQuery
-          │
-     ┌────┴────┐
-     ▼         ▼
-Dashboard   AI Analysis
-               │
-               ▼
-           AI Report
-          ┌────┴────┐
-          ▼         ▼
-      Comparison    RAG
-                       │
-                       ▼
-                Natural Search
+flowchart TB
+    subgraph SRC["데이터 소스"]
+        SAP["SAP<br/>ZTIF9001 · ZTIF9081 · ZTIF9009"]
+        GA4["GA4<br/>events_* export"]
+        NAVER["네이버 검색 트렌드 API"]
+    end
+
+    subgraph ETL["ETL · Cloud Run Jobs"]
+        SALES["dash-sales<br/>매출 집계"]
+        GAETL["dash-ga4<br/>트래픽·성과 집계"]
+    end
+
+    subgraph BQ["BigQuery · DASHBOARD"]
+        SUMMARY["요약 테이블<br/>SALES_DAILY · GA4_DAY_*"]
+        CONFIG["설정 테이블<br/>BSARK_CONFIG · GA_SOURCES · AUTH_USERS"]
+        RAGDB["RAG 저장소<br/>AI_REPORTS · CHUNKS · DATA"]
+    end
+
+    subgraph APP["Cloud Run · Streamlit"]
+        DASH["대시보드<br/>매출·GA·이벤트·교재·커스텀"]
+    end
+
+    subgraph AI["AI · Cloud Run Job + Vertex AI"]
+        AIJOB["dash-ai<br/>Gemini 2.5 Flash"]
+    end
+
+    SAP --> SALES
+    GA4 --> GAETL
+    SALES --> SUMMARY
+    GAETL --> SUMMARY
+    NAVER --> DASH
+    SUMMARY --> DASH
+    CONFIG --> DASH
+    DASH -->|작업 큐| AIJOB
+    AIJOB -->|리포트·임베딩| RAGDB
+    RAGDB -->|벡터 검색| DASH
+```
+
+AI 리포트 파이프라인 (비동기 처리)
+
+```
+sequenceDiagram
+    participant U as 사용자
+    participant D as 대시보드 (Streamlit)
+    participant Q as AI_JOB_QUEUE (BigQuery)
+    participant J as dash-ai (Cloud Run Job)
+    participant G as Vertex AI (Gemini)
+    participant R as RAG 저장소
+
+    U->>D: "AI 분석 생성" 클릭
+    D->>D: 탭별 데이터 요약 수집 (병렬)
+    D->>Q: 작업 등록 (status=pending)
+    D->>J: Cloud Run Job 트리거
+    J->>Q: 작업 claim (status=running)
+    J->>G: 프롬프트 전송
+    G-->>J: 섹션별 분석 응답
+    J->>Q: 결과 저장 (status=done)
+    D->>Q: 2초 간격 폴링
+    Q-->>D: 완료된 리포트 반환
+    U->>D: 리포트 보관 (선택)
+    D->>R: 청크 임베딩 + 원본 스냅샷 저장
+```
+
+AI 기능 계층
+
+```
+flowchart LR
+    DATA["대시보드 데이터"] --> REPORT["AI 리포트 생성<br/>13개 섹션"]
+    REPORT --> CMP["기간 비교 분석<br/>과거 vs 현재"]
+    REPORT --> SAVE["RAG 코퍼스 보관<br/>임베딩 768차원"]
+    SAVE --> SEARCH["자연어 검색<br/>VECTOR_SEARCH"]
+    SEARCH --> CHAT["RAG 챗봇<br/>근거 기반 Q&A"]
 ```
 
 [전체 아키텍처 보기 →](docs/architecture.md)
