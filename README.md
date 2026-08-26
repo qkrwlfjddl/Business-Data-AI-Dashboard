@@ -48,7 +48,7 @@
 
 ## ⭐ 핵심 성과
 
-- **무중단 확장 구조** — 사업군 · GA 연동 · 사용자 권한을 코드 수정·재배포 없이 BigQuery 테이블 행 추가만으로 확장
+- **무중단 확장 구조** — 사업군·GA·권한을 코드 수정 없이 테이블 설정만으로 확장
 - **비동기 AI 처리** — Cloud Run Job + 작업 큐 폴링으로 Streamlit 세션 끊김 없이 최대 10분 AI 리포트 생성
 - **RAG 지식 축적** — 리포트를 3계층(원문·청크·원본 스냅샷)으로 저장하고 `VECTOR_SEARCH`로 자연어 검색
 - **자연어 커스텀 분석** — 원하는 분석을 문장으로 입력하면 AI가 행/열/값/조건을 자동 구성해 표·차트 생성
@@ -123,17 +123,6 @@ sequenceDiagram
     D->>R: 청크 임베딩 + 원본 스냅샷 저장
 ```
 
-AI 기능 계층
-
-```mermaid
-flowchart LR
-    DATA["대시보드 데이터"] --> REPORT["AI 리포트 생성<br/>13개 섹션"]
-    REPORT --> CMP["기간 비교 분석<br/>과거 vs 현재"]
-    REPORT --> SAVE["RAG 코퍼스 보관<br/>임베딩 768차원"]
-    SAVE --> SEARCH["자연어 검색<br/>VECTOR_SEARCH"]
-    SEARCH --> CHAT["RAG 챗봇<br/>근거 기반 Q&A"]
-```
-
 [전체 아키텍처 보기 →](docs/architecture.md)
 
 ---
@@ -149,8 +138,6 @@ flowchart LR
 | **RAG 검색** | Chunk + Embedding + `VECTOR_SEARCH` 기반 자연어 검색 |
 | **권한 관리** | Google OAuth + 사업군별 접근 제어 (테이블 기반, 무중단 확장) |
 
-> 분산된 데이터를 **통합 → 분석 → AI 해석 → 지식 축적**하는 순환 구조
-
 ---
 
 ## 📚 Documentation
@@ -159,10 +146,10 @@ flowchart LR
 데이터 통합부터 Dashboard, AI Analysis, Report Storage, Comparison, RAG까지 전체 시스템 아키텍처를 확인할 수 있습니다.
 
 [전체 구조 및 데이터 파이프라인 보기 →](docs/전체구조_및_데이터_파이프라인.md)  
-SAP/HANA부터 BigQuery, Dashboard, AI 분석까지 이어지는 전체 시스템 구성과 데이터 흐름을 정리했습니다.
+SAP/HANA부터 BigQuery, Dashboard까지 이어지는 데이터 흐름과 시스템 구성을 정리했습니다.
 
 [AI / RAG 비교 리포트 구현 보기 →](docs/RAG_AI_비교_리포트.md)  
-AI 리포트 생성, 비동기 Job 처리, 리포트 저장, RAG 검색, Vector Search, 과거 리포트 비교 구조를 상세히 정리했습니다.
+AI 리포트 생성, 비동기 Job, RAG 검색, Vector Search, 과거 리포트 비교 구조를 상세히 정리했습니다.
 
 [트러블슈팅 보기 →](docs/트러블슈팅.md)  
 개발 과정에서 발생한 주요 문제와 원인, 해결 과정 및 설계 변경 사항을 정리했습니다.
