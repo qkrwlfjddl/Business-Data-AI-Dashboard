@@ -142,14 +142,14 @@ sequenceDiagram
 
 ## 📚 Documentation
 
-[전체 아키텍처 보기 →](docs/architecture.md)  
+[전체 아키텍처 →](docs/architecture.md)  
 전체 시스템 구성과 데이터 흐름을 확인할 수 있습니다.
 
-[전체 구조 및 데이터 파이프라인 보기 →](docs/전체구조_및_데이터_파이프라인.md)  
+[Date Pipeline →](docs/pipeline.md)  
 데이터 수집부터 BigQuery, Dashboard까지의 파이프라인을 정리했습니다.
 
-[AI / RAG 비교 리포트 구현 보기 →](docs/RAG_AI_비교_리포트.md)  
+[AI / RAG 리포트 →](docs/ai_rag_report.md)  
 AI 리포트 생성, RAG 검색, 과거 리포트 비교 구조를 상세히 정리했습니다.
 
-[트러블슈팅 보기 →](docs/트러블슈팅.md)  
+[Troubleshooting →](docs/troubleshooting.md)  
 주요 문제와 원인, 해결 과정 및 설계 변경 사항을 정리했습니다.
