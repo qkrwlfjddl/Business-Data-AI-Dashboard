@@ -59,7 +59,7 @@
 
 아키텍처 (전체 데이터 플로우)
 
-```text
+```mermaid
 flowchart TB
     subgraph SRC["데이터 소스"]
         SAP["SAP<br/>ZTIF9001 · ZTIF9081 · ZTIF9009"]
@@ -100,7 +100,7 @@ flowchart TB
 
 AI 리포트 파이프라인 (비동기 처리)
 
-```
+```mermaid
 sequenceDiagram
     participant U as 사용자
     participant D as 대시보드 (Streamlit)
@@ -125,7 +125,7 @@ sequenceDiagram
 
 AI 기능 계층
 
-```
+```mermaid
 flowchart LR
     DATA["대시보드 데이터"] --> REPORT["AI 리포트 생성<br/>13개 섹션"]
     REPORT --> CMP["기간 비교 분석<br/>과거 vs 현재"]
