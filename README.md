@@ -152,14 +152,17 @@ flowchart LR
 > 분산된 데이터를 **통합 → 분석 → AI 해석 → 지식 축적**하는 순환 구조
 
 ---
+
 ## 📚 Documentation
 
 [전체 아키텍처 보기 →](docs/architecture.md)  
-데이터 통합부터 Dashboard, AI Analysis, Report Storage, Comparison, RAG까지 전체 시스템 흐름을 확인할 수 있습니다.
+데이터 통합부터 Dashboard, AI Analysis, Report Storage, Comparison, RAG까지 전체 시스템 아키텍처를 확인할 수 있습니다.
 
-[AI / RAG 구현 보기 →](docs/ai-rag.md)  
-선택적 AI 컨텍스트 구성, 리포트 저장, RAG Corpus, Vector Search, 과거 리포트 비교 구조를 정리했습니다.
+[전체 구조 및 데이터 파이프라인 보기 →](docs/전체구조_및_데이터_파이프라인.md)  
+SAP/HANA부터 BigQuery, Dashboard, AI 분석까지 이어지는 전체 시스템 구성과 데이터 흐름을 정리했습니다.
 
-[전체구조_및_데이터_파이프라인.md →](docs/architecture.md)  
+[AI / RAG 비교 리포트 구현 보기 →](docs/RAG_AI_비교_리포트.md)  
+AI 리포트 생성, 비동기 Job 처리, 리포트 저장, RAG 검색, Vector Search, 과거 리포트 비교 구조를 상세히 정리했습니다.
 
-
+[트러블슈팅 보기 →](docs/트러블슈팅.md)  
+개발 과정에서 발생한 주요 문제와 원인, 해결 과정 및 설계 변경 사항을 정리했습니다.
