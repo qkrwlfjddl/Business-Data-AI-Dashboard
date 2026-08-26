@@ -1,6 +1,6 @@
 <div align="center">
 
-# Business Data & AI Dashboard
+# Business Data & AI (RAG 기반) Dashboard
 
 ### 통합 성과 분석 · AI 리포트 · RAG 기반 업무용 데이터 플랫폼
 
