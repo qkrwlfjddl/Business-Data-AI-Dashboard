@@ -42,7 +42,7 @@
 
 > 📹 실제 업무 시스템 시연 영상
 
-[![Dashboard Demo](docs/images/screenshot_main.png)](YOUTUBE_URL)
+[![Dashboard Demo](docs/dashboard.png)](https://www.youtube.com/watch?v=M0CzSnH7BRw)
 
 ---
 
