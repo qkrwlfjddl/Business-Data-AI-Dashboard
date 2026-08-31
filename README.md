@@ -38,14 +38,14 @@
 
 ## 🤖 AI-Assisted Development
 
+**Claude Code를 활용해 ETL부터 AI/RAG까지 End-to-End 시스템 단독 구축 (4~6주)**
+
 **Kiro + Claude Sonnet / Opus**를 활용해 프로젝트를 개발했습니다.
 
 * **Sonnet**: 주요 기능 구현 및 코드 작성
 * **Opus**: 코드·설계 검증 및 리뷰
 * 설계 → 구현 → 검증 → 수정 과정을 반복하며 개발
 
-AI를 개발 보조 도구로 활용하여  
-**약 5~6주 만에 ETL 파이프라인 구축, 데이터 통합, 대시보드, AI, RAG까지 포함한 업무용 플랫폼을 단독으로 구축**했습니다.
 
 ---
 
