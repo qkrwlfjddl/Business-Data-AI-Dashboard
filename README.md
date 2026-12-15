@@ -80,42 +80,48 @@
 아키텍처 (전체 데이터 플로우)
 
 ```mermaid
-flowchart TB
-    subgraph SRC["데이터 소스"]
-        SAP["SAP<br/>ZTIF9001 · ZTIF9081 · ZTIF9009"]
-        GA4["GA4<br/>events_* export"]
-        NAVER["네이버 검색 트렌드 API"]
-    end
+flowchart LR
+  subgraph SRC[원천 시스템]
+    SAP[SAP·GA 연동<br/>이 저장소 밖]
+    HIS[(MariaDB HIS<br/>his_order·his_cs·his_billing·eland·LCMS)]
+    BOOK[서점 순위 수집]
+  end
 
-    subgraph ETL["ETL · Cloud Run Jobs"]
-        SALES["dash-sales<br/>매출 집계"]
-        GAETL["dash-ga4<br/>트래픽·성과 집계"]
-    end
+  subgraph API[외부 API · 실시간 호출]
+    GA4API[GA4 Data API]
+    NAVER[네이버 DataLab API]
+  end
 
-    subgraph BQ["BigQuery · DASHBOARD"]
-        SUMMARY["요약 테이블<br/>SALES_DAILY · GA4_DAY_*"]
-        CONFIG["설정 테이블<br/>BSARK_CONFIG · GA_SOURCES · AUTH_USERS"]
-        RAGDB["RAG 저장소<br/>AI_REPORTS · CHUNKS · DATA"]
-    end
+  subgraph BQ[BigQuery ga4-bigquery-431807]
+    Z9001[HANABQ.ZTIF9001<br/>매출 원장]
+    Z9009[HANABQ.ZTIF9009<br/>이벤트 참여·매출]
+    Z9081[HANABQ.ZTIF9081<br/>GA 소스/매체 월집계]
+    GAMAP[HANABQ.GA_API_BSARK]
+    REF[sap_his.dashboard_refund]
+    CPN[sap_his.eland_coupon]
+    LSC[sap_his.lecture_sapcode]
+    EVI[sap_his.eventinfo_2]
+    BSM[lab_asia.BSM_KWD / BSM_CATE]
+    SD[DASHBOARD.SALES_DAILY]
+    CFG[DASHBOARD.BSARK_CONFIG<br/>KPI_RATE · AUTH_USERS]
+    APPT[DASHBOARD 앱 저장 테이블<br/>프리셋·매핑·AI 리포트]
+  end
 
-    subgraph APP["Cloud Run · Streamlit"]
-        DASH["대시보드<br/>매출·GA·이벤트·교재·커스텀"]
-    end
+  SAP --> Z9001 & Z9009 & Z9081 & GAMAP
+  HIS -- MariaDB 프로시저 --> REF & CPN & LSC
+  BOOK --> BSM
+  Z9001 -- "dash-sales Job<br/>매일 06:00" --> SD
 
-    subgraph AI["AI · Cloud Run Job + Vertex AI"]
-        AIJOB["dash-ai<br/>Gemini 2.5 Flash"]
-    end
-
-    SAP --> SALES
-    GA4 --> GAETL
-    SALES --> SUMMARY
-    GAETL --> SUMMARY
-    NAVER --> DASH
-    SUMMARY --> DASH
-    CONFIG --> DASH
-    DASH -->|작업 큐| AIJOB
-    AIJOB -->|리포트·임베딩| RAGDB
-    RAGDB -->|벡터 검색| DASH
+  SD & Z9001 & REF & LSC --> T1[매출 탭]
+  Z9009 & EVI --> T2[이벤트 탭]
+  BSM --> T3[교재 순위 탭]
+  CPN --> T4[쿠폰 탭]
+  Z9081 & GAMAP --> T5[GA 성과 탭]
+  GA4API -- 채널 성과 --> T5
+  GA4API -- 방문자수 --> T2
+  NAVER --> T6[네이버 검색 트렌드 탭]
+  CFG --> ALL[모든 탭]
+  T1 & T2 & T3 & T4 & T5 & T6 --> AI[AI 리포트] --> APPT
 ```
 
 AI 리포트 파이프라인 (비동기 처리)
