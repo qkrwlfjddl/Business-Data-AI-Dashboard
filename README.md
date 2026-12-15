@@ -78,50 +78,84 @@
 ## Architecture
 
 아키텍처 (전체 데이터 플로우)
-
 ```mermaid
+
 flowchart LR
+
   subgraph SRC[원천 시스템]
-    SAP[SAP·GA 연동<br/>이 저장소 밖]
-    HIS[(MariaDB HIS<br/>his_order·his_cs·his_billing·eland·LCMS)]
+
+    SAP[ERP·GA 연동<br/>이 저장소 밖]
+
+    HIS[(운영 DB<br/>주문·CS·결제·쿠폰·강의)]
+
     BOOK[서점 순위 수집]
+
   end
 
   subgraph API[외부 API · 실시간 호출]
+
     GA4API[GA4 Data API]
+
     NAVER[네이버 DataLab API]
+
   end
 
-  subgraph BQ[BigQuery ga4-bigquery-431807]
-    Z9001[HANABQ.ZTIF9001<br/>매출 원장]
-    Z9009[HANABQ.ZTIF9009<br/>이벤트 참여·매출]
-    Z9081[HANABQ.ZTIF9081<br/>GA 소스/매체 월집계]
-    GAMAP[HANABQ.GA_API_BSARK]
-    REF[sap_his.dashboard_refund]
-    CPN[sap_his.eland_coupon]
-    LSC[sap_his.lecture_sapcode]
-    EVI[sap_his.eventinfo_2]
-    BSM[lab_asia.BSM_KWD / BSM_CATE]
-    SD[DASHBOARD.SALES_DAILY]
-    CFG[DASHBOARD.BSARK_CONFIG<br/>KPI_RATE · AUTH_USERS]
-    APPT[DASHBOARD 앱 저장 테이블<br/>프리셋·매핑·AI 리포트]
+  subgraph BQ[데이터 웨어하우스]
+
+    Z9001[매출 원장]
+
+    Z9009[이벤트 참여·매출]
+
+    Z9081[GA 소스/매체 월집계]
+
+    GAMAP[GA 매핑 정보]
+
+    REF[환불 데이터]
+
+    CPN[쿠폰 데이터]
+
+    LSC[강의 코드 매핑]
+
+    EVI[이벤트 정보]
+
+    BSM[교재 순위·카테고리]
+
+    SD[일별 매출 집계]
+
+    CFG[대시보드 설정<br/>KPI·사용자 권한]
+
+    APPT[앱 저장 데이터<br/>프리셋·매핑·AI 리포트]
+
   end
 
   SAP --> Z9001 & Z9009 & Z9081 & GAMAP
-  HIS -- MariaDB 프로시저 --> REF & CPN & LSC
+
+  HIS -- DB 프로시저 --> REF & CPN & LSC
+
   BOOK --> BSM
-  Z9001 -- "dash-sales Job<br/>매일 06:00" --> SD
+
+  Z9001 -- "매출 집계 Job<br/>매일 06:00" --> SD
 
   SD & Z9001 & REF & LSC --> T1[매출 탭]
+
   Z9009 & EVI --> T2[이벤트 탭]
+
   BSM --> T3[교재 순위 탭]
+
   CPN --> T4[쿠폰 탭]
+
   Z9081 & GAMAP --> T5[GA 성과 탭]
+
   GA4API -- 채널 성과 --> T5
+
   GA4API -- 방문자수 --> T2
+
   NAVER --> T6[네이버 검색 트렌드 탭]
+
   CFG --> ALL[모든 탭]
+
   T1 & T2 & T3 & T4 & T5 & T6 --> AI[AI 리포트] --> APPT
+
 ```
 
 AI 리포트 파이프라인 (비동기 처리)
